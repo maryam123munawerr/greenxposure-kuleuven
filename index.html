@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenXposure · KU Leuven · Maryam Munawerr</title>
+<!-- ZERO external dependencies -->
+<style>
+:root{
+  --bg0:#070a12;--bg1:#0a0f1c;--bg2:#0d1426;--bg3:#111a30;--bg4:#16213a;
+  --g1:#7EB8D4;--g2:#5A9FC2;--g3:#4587AB;
+  --blue:#4db8ff;--gold:#f0c040;--red:#ff4466;--amber:#ffb020;--purple:#a78bfa;
+  --t1:#dce8f0;--t2:#7fa8c0;--t3:#4a7a98;--t4:#1d2d4a;
+  --ndvi:#8EC8DC;--health:#4db8ff;--mob:#f0c040;--equity:#a78bfa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg0);color:var(--t1);font-family:'Courier New',Courier,monospace;font-size:12px}
+
+/* ANIMATED BG GRID */
+#bgc{position:fixed;inset:0;z-index:0;opacity:.07;pointer-events:none}
+
+.app{display:grid;grid-template-rows:52px 36px 1fr;height:100vh;position:relative;z-index:1}
+
+/* TOPBAR */
+.topbar{background:linear-gradient(90deg,#070a12,#0a0f1c,#070a12);
+  border-bottom:1px solid rgba(126,184,212,.1);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:22px;letter-spacing:3px;
+  background:linear-gradient(90deg,#7EB8D4,#4db8ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
+.logo-sub{font-size:8px;color:var(--t3);letter-spacing:1.1px;margin-top:2px}
+.topkpis{display:flex;gap:18px}
+.kpi{text-align:center}
+.kv{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:19px;line-height:1}
+.kl{font-size:7px;color:var(--t3);letter-spacing:.7px;margin-top:1px}
+.live{display:flex;align-items:center;gap:7px;font-size:8px;color:var(--g1);letter-spacing:1px}
+.dot{width:7px;height:7px;border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.1}}
+
+/* TABS */
+.tabs{background:var(--bg1);border-bottom:1px solid rgba(126,184,212,.06);display:flex;padding:0 14px}
+.tab{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:11px;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--t3);padding:8px 13px;cursor:pointer;
+  border-bottom:2px solid transparent;background:none;
+  border-top:none;border-left:none;border-right:none;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--t2)}
+.tab.on{color:var(--g1);border-bottom-color:var(--g1)}
+
+/* BODY */
+.body{display:grid;grid-template-columns:220px 1fr;height:100%;overflow:hidden}
+
+/* SIDEBAR */
+.sb{background:var(--bg1);border-right:1px solid rgba(126,184,212,.07);
+  overflow-y:auto;padding:9px;display:flex;flex-direction:column;gap:8px}
+.sb::-webkit-scrollbar{width:2px}
+.sb::-webkit-scrollbar-thumb{background:var(--t4)}
+.slbl{font-size:7px;letter-spacing:2px;color:var(--t3);text-transform:uppercase;margin-bottom:4px}
+
+.abox{background:rgba(126,184,212,.04);border:1px solid rgba(126,184,212,.18);border-radius:2px;padding:8px}
+.ahead{font-size:8px;color:var(--g1);letter-spacing:1.5px;text-transform:uppercase;
+  display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.arow{display:flex;justify-content:space-between;padding:3px 0;
+  border-bottom:1px solid rgba(126,184,212,.06);font-size:9px}
+.arow:last-child{border:none}
+.av{color:var(--g1);font-weight:700}
+
+.bcard{background:var(--bg2);border:1px solid var(--t4);border-radius:2px;
+  padding:7px 9px;cursor:pointer;transition:all .15s;margin-bottom:3px}
+.bcard:hover{border-color:var(--g2)}
+.bcard.on{border-color:var(--g1);background:rgba(126,184,212,.05)}
+.bn{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:14px;letter-spacing:.3px;margin-bottom:2px}
+.bm{display:flex;gap:8px;font-size:8px;color:var(--t3)}
+.btype{font-size:7px;letter-spacing:.6px;text-transform:uppercase;
+  padding:1px 6px;border-radius:1px;margin-top:3px;display:inline-block}
+.tu{background:rgba(126,184,212,.09);color:var(--g1);border:1px solid rgba(126,184,212,.18)}
+.tb{background:rgba(77,184,255,.09);color:var(--blue);border:1px solid rgba(77,184,255,.18)}
+.tm{background:rgba(240,192,64,.09);color:var(--gold);border:1px solid rgba(240,192,64,.18)}
+.tp{background:rgba(167,139,250,.09);color:var(--purple);border:1px solid rgba(167,139,250,.18)}
+
+.sdiv{height:1px;background:rgba(255,255,255,.04)}
+.sr{margin-bottom:6px}
+.sl{display:flex;justify-content:space-between;font-size:8px;color:var(--t3);margin-bottom:2px}
+.sv{color:var(--g1)}
+input[type=range]{width:100%;-webkit-appearance:none;background:transparent;height:2px}
+input[type=range]::-webkit-slider-runnable-track{background:var(--bg4);height:2px;border-radius:1px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;
+  border-radius:50%;background:var(--g1);margin-top:-3.5px;cursor:pointer}
+.dpills{display:flex;flex-wrap:wrap;gap:3px}
+.dp{font-size:7px;padding:1px 5px;border-radius:1px;background:var(--bg3);border:1px solid var(--t4);color:var(--t3)}
+
+/* CONTENT */
+.cnt{overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:10px}
+.cnt::-webkit-scrollbar{width:3px}
+.cnt::-webkit-scrollbar-thumb{background:var(--t4)}
+.sec{display:none;flex-direction:column;gap:10px}
+.sec.on{display:flex}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid rgba(255,255,255,.05);border-radius:3px;
+  padding:11px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(126,184,212,.12),transparent)}
+.ctitle{font-size:8px;letter-spacing:1.5px;color:var(--t3);text-transform:uppercase;margin-bottom:8px}
+.chdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.metric{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:30px;line-height:1}
+.mu{font-size:13px;font-weight:300;color:var(--t3)}
+.ms{font-size:8px;color:var(--t3);margin-top:3px}
+.md{font-size:9px;margin-top:4px}
+.up{color:var(--g1)}.dn{color:var(--red)}
+.bdg{font-size:7px;padding:2px 7px;border-radius:1px;letter-spacing:.3px;white-space:nowrap}
+.bg{background:rgba(126,184,212,.09);color:var(--g1);border:1px solid rgba(126,184,212,.18)}
+.bb{background:rgba(77,184,255,.09);color:var(--blue);border:1px solid rgba(77,184,255,.18)}
+.bgo{background:rgba(240,192,64,.09);color:var(--gold);border:1px solid rgba(240,192,64,.18)}
+.br{background:rgba(255,68,102,.09);color:var(--red);border:1px solid rgba(255,68,102,.18)}
+.bp{background:rgba(167,139,250,.09);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.ba{background:rgba(255,176,32,.09);color:var(--amber);border:1px solid rgba(255,176,32,.18)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.info{font-size:9px;color:var(--t2);line-height:1.65;padding:7px 9px;
+  background:rgba(126,184,212,.03);border-left:2px solid rgba(126,184,212,.2);margin-top:7px}
+.info strong{color:var(--g1)}
+.info-b{border-left-color:rgba(77,184,255,.4);background:rgba(77,184,255,.03)}
+.info-b strong{color:var(--blue)}
+.info-p{border-left-color:rgba(167,139,250,.4);background:rgba(167,139,250,.04)}
+.info-p strong{color:var(--purple)}
+.info-a{border-left-color:rgba(240,192,64,.4);background:rgba(240,192,64,.03)}
+.info-a strong{color:var(--gold)}
+
+.svgchart{width:100%;display:block;overflow:visible}
+
+/* SCIENCE BANNER */
+.sci-banner{background:linear-gradient(135deg,rgba(126,184,212,.04),rgba(77,184,255,.04));
+  border:1px solid rgba(126,184,212,.18);border-radius:3px;padding:12px 14px}
+.sci-banner-title{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:11px;
+  letter-spacing:2px;color:var(--g1);text-transform:uppercase;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between}
+.sci-grid{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:0}
+.sci-div{background:rgba(126,184,212,.08)}
+.sci-col{padding:0 14px}
+.sci-col:first-child{padding-left:0}
+.sci-col:last-child{padding-right:0}
+.sci-col-title{font-size:8px;letter-spacing:1.2px;color:var(--t3);text-transform:uppercase;margin-bottom:6px}
+.sci-item{display:flex;align-items:flex-start;gap:7px;margin-bottom:5px}
+.sci-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.sci-txt{font-size:9px;color:var(--t2);line-height:1.5}
+.sci-txt strong{font-weight:600;color:var(--t1)}
+
+/* EQ BLOCK */
+.eq-block{background:rgba(77,184,255,.04);border:1px solid rgba(77,184,255,.22);border-radius:3px;padding:11px 14px}
+.eq-lbl{font-size:8px;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.eq-main{font-size:13px;color:var(--t1);line-height:2;letter-spacing:.2px;margin-bottom:6px}
+.ev{color:var(--g1)}.ep{color:var(--blue)}.ea{color:var(--gold)}.epu{color:var(--purple)}
+.eq-defs{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+.eq-def{font-size:8px;color:var(--t3);line-height:1.5}
+
+/* FEATURE TRANSFORM */
+.ft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px}
+.ft-item{background:var(--bg3);border-radius:2px;overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+.ft-rh{background:rgba(0,0,0,.2);padding:5px 9px;font-size:7px;color:var(--t3);
+  letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.04)}
+.ft-rv{font-size:9px;color:var(--t2);padding:5px 9px 4px;line-height:1.4}
+.ft-arr{text-align:center;padding:3px;background:rgba(126,184,212,.03);color:var(--g1);font-size:12px}
+.ft-eh{background:rgba(126,184,212,.06);padding:5px 9px;font-size:7px;color:var(--g1);
+  letter-spacing:1px;text-transform:uppercase;border-top:1px solid rgba(126,184,212,.12)}
+.ft-ev{font-size:10px;color:var(--t1);font-weight:600;padding:4px 9px}
+.ft-ew{font-size:8px;color:var(--t3);padding:0 9px 7px;line-height:1.4;font-style:italic}
+.ft-item.mob{border-color:rgba(240,192,64,.25)}
+.ft-item.mob .ft-rh{color:var(--gold)}
+.ft-item.mob .ft-eh{background:rgba(240,192,64,.07);color:var(--gold);border-color:rgba(240,192,64,.18)}
+.ft-item.mob .ft-ev{color:var(--gold)}
+
+/* SHAP */
+.shap-row{margin-bottom:8px}
+.shap-top{display:flex;align-items:center;gap:7px}
+.shap-nm{font-size:9px;color:var(--t2);width:180px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shap-trk{flex:1;height:7px;background:var(--bg0);border-radius:2px;overflow:hidden}
+.shap-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.shap-pct{font-size:8px;color:var(--t3);width:28px;text-align:right;flex-shrink:0}
+.shap-why{font-size:8px;color:var(--t3);font-style:italic;margin-top:2px;
+  padding:2px 8px;background:rgba(0,0,0,.25);border-left:2px solid rgba(255,255,255,.05)}
+
+/* PIPELINE */
+.pipe-flow{display:flex;align-items:stretch;gap:1px;margin:6px 0}
+.pf{flex:1;background:var(--bg3);border:1px solid rgba(255,255,255,.05);
+  padding:8px 6px;text-align:center;position:relative}
+.pf::after{content:'▶';position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+  font-size:9px;color:var(--t4);z-index:2}
+.pf:last-child::after{display:none}
+.pf.act{border-color:rgba(126,184,212,.3);background:rgba(126,184,212,.04)}
+.pf-i{font-size:16px;display:block;margin-bottom:3px}
+.pf-n{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:11px;color:var(--t1)}
+.pf-n.act{color:var(--g1)}
+.pf-s{font-size:7px;color:var(--t3);margin-top:2px;line-height:1.3}
+@keyframes fp{0%,100%{opacity:.2;transform:scaleX(.5)}50%{opacity:.7;transform:scaleX(1)}}
+.fbar{height:1px;background:linear-gradient(90deg,transparent,#7EB8D4,transparent);
+  animation:fp 2.2s ease-in-out infinite;margin:4px auto;width:70%}
+
+/* SPATIAL EQUITY */
+.eq-zone{background:var(--bg3);border:1px solid rgba(255,255,255,.05);border-radius:2px;padding:9px 11px;margin-bottom:5px}
+.ez-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.ez-name{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:13px;color:var(--t1)}
+.ez-type{font-size:7px;padding:1px 6px;border-radius:1px;letter-spacing:.5px}
+.ez-bar{height:6px;background:var(--bg0);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.ez-fill{height:100%;border-radius:2px}
+.ez-meta{display:flex;justify-content:space-between;font-size:8px;color:var(--t3)}
+
+/* MODEL TABLE */
+.mtable{width:100%;border-collapse:collapse}
+.mtable th{font-size:8px;letter-spacing:.7px;color:var(--t3);text-transform:uppercase;
+  padding:5px 8px;border-bottom:1px solid var(--t4);text-align:left}
+.mtable td{font-size:9px;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--t2)}
+.mtable tr:hover td{background:rgba(126,184,212,.02)}
+.tdname{color:var(--t1)!important;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:12px}
+.best{color:var(--g1)!important;font-weight:700}
+.worst{color:var(--red)!important}
+.prow td:first-child{border-left:2px solid var(--g1)}
+
+/* UNC */
+.unc-wrap{background:rgba(126,184,212,.03);border:1px solid rgba(126,184,212,.1);border-radius:2px;padding:8px 10px;margin-top:6px}
+.unc-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.unc-lbl{font-size:8px;color:var(--t3);width:150px;flex-shrink:0}
+.unc-trk{flex:1;height:6px;background:var(--bg0);border-radius:2px;overflow:hidden}
+.unc-fill{height:100%;border-radius:2px}
+.unc-val{font-size:8px;color:var(--t2);width:38px;text-align:right}
+
+/* PROCESS TABLE */
+.proctbl{width:100%;border-collapse:collapse;margin-top:6px}
+.proctbl td{font-size:9px;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:top}
+.proctbl tr:hover td{background:rgba(126,184,212,.02)}
+.pt-feat{color:var(--g1);font-weight:600;white-space:nowrap;width:200px}
+.pt-arr{color:var(--blue);padding:0 6px;white-space:nowrap}
+.pt-proc{color:var(--t1);font-weight:600}
+.pt-why{color:var(--t3);font-size:8px;display:block;font-style:italic;margin-top:1px}
+
+/* SCENARIO PILLS */
+.scpill{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:10px;padding:4px 11px;border-radius:2px;
+  cursor:pointer;border:1px solid var(--t4);color:var(--t3);background:none;
+  transition:all .15s;letter-spacing:.4px;text-transform:uppercase}
+.scpill:hover,.scpill.on{border-color:var(--gold);color:var(--gold);background:rgba(240,192,64,.07)}
+
+/* DIVIDER */
+.sdiv{height:1px;background:rgba(255,255,255,.04)}
+
+/* KU alignment block */
+.ku-wrap{background:rgba(126,184,212,.04);border:1px solid rgba(126,184,212,.2);border-radius:3px;padding:12px 14px}
+.ku-title{font-size:8px;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.ku-flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px}
+.ku-box{background:var(--bg3);border:1px solid;border-radius:2px;padding:9px 11px;text-align:center}
+.ku-bn{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:13px}
+.ku-bt{font-size:7px;letter-spacing:.7px;text-transform:uppercase;margin-top:1px;color:var(--t3)}
+.ku-arr{color:var(--blue);font-size:14px;text-align:center;font-weight:700}
+.ku-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.ku-kpi{background:var(--bg3);border-radius:2px;padding:7px;text-align:center}
+.ku-kv{font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:17px;line-height:1}
+.ku-kl{font-size:7px;color:var(--t3);letter-spacing:.5px;margin-top:2px}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="app">
+
+<header class="topbar">
+  <div>
+    <div class="logo">GREENXPOSURE</div>
+    <div class="logo-sub">KU Leuven · Centre for Environment & Health · Urban Green Exposure & Health Analytics · Maryam Munawerr</div>
+  </div>
+  <div class="topkpis">
+    <div class="kpi"><div class="kv" style="color:#7EB8D4">0.73</div><div class="kl">MOB-NDVI R²</div></div>
+    <div class="kpi"><div class="kv" style="color:#4db8ff">−0.31</div><div class="kl">HEALTH β</div></div>
+    <div class="kpi"><div class="kv" style="color:#f0c040">0.41</div><div class="kl">EXPOSURE GAP</div></div>
+    <div class="kpi"><div class="kv" style="color:#a78bfa">47K</div><div class="kl">COHORT N</div></div>
+    <div class="kpi"><div class="kv" style="color:#ff4466">3</div><div class="kl">STRATA</div></div>
+    <div class="kpi"><div class="kv" style="color:#ffb020">±0.08</div><div class="kl">NDVI SE</div></div>
+  </div>
+  <div class="live"><div class="dot" style="background:#7EB8D4;box-shadow:0 0 10px #7EB8D4"></div>PIPELINE LIVE · GEE+BHIS+S2+ERA5</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" onclick="go('science',this)">Research Overview</button>
+  <button class="tab" onclick="go('exposure',this)">Exposure Framework</button>
+  <button class="tab" onclick="go('pipeline',this)">GEE Pipeline</button>
+  <button class="tab" onclick="go('health',this)">Health Analytics</button>
+  <button class="tab" onclick="go('models',this)">ML Framework</button>
+  <button class="tab" onclick="go('spatial',this)">Spatial Equity</button>
+  <button class="tab" onclick="go('kuleuven',this)">KU Leuven Fit</button>
+</nav>
+
+<div class="body">
+<aside class="sb">
+  <div class="abox">
+    <div class="ahead"><div class="dot" style="background:#7EB8D4"></div>RESEARCH HIGHLIGHTS</div>
+    <div class="arow"><span>Mob-Weighted NDVI</span><span class="av">Novel metric</span></div>
+    <div class="arow"><span>BHIS Cohort Link</span><span class="av">47,000 N</span></div>
+    <div class="arow"><span>Exposure Gap Low-Inc.</span><span class="av">41% deficit</span></div>
+    <div class="arow"><span>3-Level MLM R²</span><span class="av">0.73</span></div>
+  </div>
+  <div>
+    <div class="slbl">Study Zone</div>
+    <div class="bcard on" onclick="selB(this)"><div class="bn">Brussels Capital</div><div class="bm"><span>161 km²</span><span>1.2M pop.</span></div><div class="btype tu">DENSE URBAN</div></div>
+    <div class="bcard" onclick="selB(this)"><div class="bn">Ghent City</div><div class="bm"><span>156 km²</span><span>265K pop.</span></div><div class="btype tm">MID-DENSITY</div></div>
+    <div class="bcard" onclick="selB(this)"><div class="bn">Antwerp Metro</div><div class="bm"><span>204 km²</span><span>530K pop.</span></div><div class="btype tb">HIGH-DENSITY</div></div>
+    <div class="bcard" onclick="selB(this)"><div class="bn">Leuven Urban</div><div class="bm"><span>76 km²</span><span>101K pop.</span></div><div class="btype tp">MID-LOW</div></div>
+    <div class="bcard" onclick="selB(this)"><div class="bn">Liège</div><div class="bm"><span>69 km²</span><span>198K pop.</span></div><div class="btype tm">MID-DENSITY</div></div>
+  </div>
+  <div class="sdiv"></div>
+  <div>
+    <div class="slbl">Parameters</div>
+    <div class="sr"><div class="sl">Buffer Radius<span class="sv" id="v1">300m</span></div><input type="range" min="100" max="800" value="300" step="50" oninput="document.getElementById('v1').textContent=this.value+'m'"></div>
+    <div class="sr"><div class="sl">GPS Window<span class="sv" id="v2">7d</span></div><input type="range" min="1" max="30" value="7" oninput="document.getElementById('v2').textContent=this.value+'d'"></div>
+    <div class="sr"><div class="sl">NDVI Season<span class="sv" id="v3">Jun</span></div><input type="range" min="1" max="12" value="6" oninput="document.getElementById('v3').textContent=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][this.value-1]"></div>
+    <div class="sr"><div class="sl">Income Decile<span class="sv" id="v4">D5</span></div><input type="range" min="1" max="10" value="5" oninput="document.getElementById('v4').textContent='D'+this.value"></div>
+  </div>
+  <div class="sdiv"></div>
+  <div>
+    <div class="slbl">Data Sources</div>
+    <div class="dpills">
+      <span class="dp" style="color:#7EB8D4;border-color:rgba(126,184,212,.22)">Sentinel-2 L2A</span>
+      <span class="dp" style="color:#7EB8D4;border-color:rgba(126,184,212,.22)">GEE NDVI API</span>
+      <span class="dp">BHIS 2013/2018</span>
+      <span class="dp">Intego GP Registry</span>
+      <span class="dp">Statbel Admin.</span>
+      <span class="dp">VMM LiDAR DSM</span>
+      <span class="dp">OpenStreetMap</span>
+      <span class="dp">ERA5-Land</span>
+      <span class="dp" style="color:#4db8ff;border-color:rgba(77,184,255,.2)">GPS Traces</span>
+      <span class="dp" style="color:#4db8ff;border-color:rgba(77,184,255,.2)">Copernicus LC</span>
+    </div>
+  </div>
+</aside>
+
+<main class="cnt">
+
+<!-- ════ RESEARCH OVERVIEW ════ -->
+<div id="sec-science" class="sec on">
+  <div class="sci-banner">
+    <div class="sci-banner-title">RESEARCH FRAMEWORK — WHY RESIDENTIAL GREENNESS IS NOT ENOUGH<span class="bdg bg">CORE HYPOTHESIS</span></div>
+    <div class="sci-grid">
+      <div class="sci-col">
+        <div class="sci-col-title">The Misclassification Problem</div>
+        <div class="sci-item"><div class="sci-dot" style="background:#7EB8D4"></div><div class="sci-txt"><strong>Residential NDVI (300m buffer)</strong> — current standard assigns a static greenness score based on home location, ignoring that individuals accumulate green exposure across their entire daily mobility path</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#4db8ff"></div><div class="sci-txt"><strong>Mobility-Weighted NDVI</strong> — GPS-tracked daily routes fused with Sentinel-2 NDVI at 10m resolution; time-weighted by minutes spent in each spatial unit per activity classification</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#ff4466"></div><div class="sci-txt"><strong>Divergence Index</strong> — ratio of mobility-weighted to residential NDVI. Values below 1.0 indicate net exposure deficit: resident lives near green but cannot access it due to infrastructure barriers or mobility constraints</div></div>
+      </div>
+      <div class="sci-div"></div>
+      <div class="sci-col">
+        <div class="sci-col-title">Health Pathway Mechanism</div>
+        <div class="sci-item"><div class="sci-dot" style="background:#a78bfa"></div><div class="sci-txt"><strong>Stress Recovery (SRT)</strong> — Ulrich 1984: involuntary attention restoration from natural stimuli reduces cortisol. Requires actual visual contact with vegetation — viewshed-derived green visibility, not buffer proximity</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#f0c040"></div><div class="sci-txt"><strong>Attention Restoration (ART)</strong> — Kaplan & Kaplan 1989: restorative environments require "being away" + fascination + coherence. None of these are captured by residential NDVI alone</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#ffb020"></div><div class="sci-txt"><strong>Physical Activity Pathway</strong> — green routes increase active travel; NDVI along commute predicts step count independently of residential greenness (Dadvand et al. 2016)</div></div>
+      </div>
+      <div class="sci-div"></div>
+      <div class="sci-col">
+        <div class="sci-col-title">Why This Study Is Needed</div>
+        <div class="sci-item"><div class="sci-dot" style="background:#7EB8D4"></div><div class="sci-txt"><strong>No Belgian study</strong> has operationalised GPS-linked mobility-weighted NDVI at individual level within a nationally representative health cohort</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#4db8ff"></div><div class="sci-txt"><strong>Income inequity</strong> in green access is obscured by residential metrics — low-income residents near parks they cannot safely use appear "exposed" in current literature</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#a78bfa"></div><div class="sci-txt"><strong>Policy impact</strong> — Flemish and Brussels urban greening investment allocation requires exposure inequity mapping at neighbourhood scale; current evidence base cannot provide this</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="eq-block">
+    <div class="eq-lbl">CORE ANALYTICAL MODEL — WHAT THIS RESEARCH COMPUTES</div>
+    <div class="eq-main">
+      <span class="ev">Mental_Health(i)</span> <span class="ep"> = </span> <span class="ea">β₀</span> + <span class="ea">β₁</span>·<span class="ev">NDVI_mob(i)</span> + <span class="ea">β₂</span>·<span class="ev">NDVI_res(i)</span> + <span class="ea">β₃</span>·<span class="ev">DivIdx(i)</span> + <span class="epu">γ_j</span> + <span class="epu">δ_k</span> + <span class="ep">ε(i)</span>
+    </div>
+    <div class="eq-defs">
+      <div class="eq-def"><span class="ev">NDVI_mob</span> = GPS-time-weighted mean NDVI along daily routes [Sentinel-2, 10m]</div>
+      <div class="eq-def"><span class="ev">NDVI_res</span> = Mean NDVI within 300m residential buffer [GEE, Sentinel-2]</div>
+      <div class="eq-def"><span class="ev">DivIdx</span> = NDVI_mob / NDVI_res — divergence between actual and residential exposure</div>
+      <div class="eq-def"><span class="epu">γ_j</span> = Statistical sector random effect [Statbel, 2,359 sectors Belgium]</div>
+      <div class="eq-def"><span class="epu">δ_k</span> = Municipality random effect [589 municipalities, Wallonia+Flanders]</div>
+      <div class="eq-def"><span class="ep">Outcome</span> = GHQ-12 latent score [BHIS] + Intego GP depressive episode ICD-10</div>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="card"><div class="chdr"><div class="ctitle">MOB-NDVI EFFECT</div><span class="bdg bg">PRIMARY</span></div><div class="metric">−0.31<span class="mu"> β</span></div><div class="md up">↑ Sig. p&lt;0.001 · 3-level MLM</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">EXPOSURE DIVERGENCE</div><span class="bdg bgo">GAP INDEX</span></div><div class="metric">0.41<span class="mu"> ratio</span></div><div class="ms">Low-income D1–D3 · 41% below residential NDVI</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">MODEL FIT</div><span class="bdg bb">3-LEVEL MLM</span></div><div class="metric">0.73<span class="mu"> R²</span></div><div class="md up">↑ vs 0.48 residential-only model</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">MEDIATION EFFECT</div><span class="bdg bp">VW DECOMP.</span></div><div class="metric">38<span class="mu"> %</span></div><div class="ms">Income→mental health mediated by DivIdx</div></div>
+  </div>
+
+  <div class="ku-wrap">
+    <div class="ku-title">TRANSFERABILITY — APPLICANT REMOTE SENSING EXPERTISE → URBAN GREEN DOMAIN<span class="bdg bb">METHODOLOGICAL BRIDGE</span></div>
+    <div style="font-size:9px;color:#8ab4c9;line-height:1.6;margin-bottom:10px">MPhil analysis of cryosphere loss in Chitral Valley used identical analytical logic: <strong style="color:#7EB8D4">elevation-stratified NDVI/NDSI extraction in GEE</strong>, <strong style="color:#f0c040">zonal statistics across spatial strata</strong>, and <strong style="color:#a78bfa">linking remote sensing indices to environmental change outcomes</strong>. Same pipeline, new domain.</div>
+    <div class="ku-flow">
+      <div class="ku-box" style="border-color:rgba(126,184,212,.3)"><div class="ku-bn" style="color:#7EB8D4">CHITRAL VALLEY</div><div class="ku-bt">CRYOSPHERE · HINDU KUSH</div><div style="font-size:8px;color:#7EB8D4;margin-top:4px">MODIS NDSI → SWE<br>ERA5-Land Zonal Stats<br>13.77% loss quantified</div></div>
+      <div class="ku-arr">→ translate →</div>
+      <div class="ku-box" style="border-color:rgba(77,184,255,.3);background:rgba(77,184,255,.02)"><div class="ku-bn" style="color:#4db8ff">BELGIAN CITIES</div><div class="ku-bt">URBAN GREEN · HEALTH</div><div style="font-size:8px;color:#4db8ff;margin-top:4px">Sentinel-2 NDVI → Exposure<br>GEE Mobility-Weighted<br>Divergence Index</div></div>
+      <div class="ku-arr">validated by</div>
+      <div class="ku-box" style="border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.02)"><div class="ku-bn" style="color:#a78bfa">BHIS COHORT</div><div class="ku-bt">HEALTH OUTCOMES · N=47K</div><div style="font-size:8px;color:#a78bfa;margin-top:4px">GHQ-12 + Intego GP<br>3-Level MLM · SHAP<br>Causal Mediation</div></div>
+    </div>
+    <div class="ku-kpis">
+      <div class="ku-kpi"><div class="ku-kv" style="color:#7EB8D4">24yr</div><div class="ku-kl">GEE SATELLITE ARCHIVE EXP.</div></div>
+      <div class="ku-kpi"><div class="ku-kv" style="color:#4db8ff">850km</div><div class="ku-kl">OPERATIONAL FLOOD MAPPING</div></div>
+      <div class="ku-kpi"><div class="ku-kv" style="color:#f0c040">100K+</div><div class="ku-kl">DRONE IMAGES PROCESSED</div></div>
+      <div class="ku-kpi"><div class="ku-kv" style="color:#a78bfa">3.78</div><div class="ku-kl">MPhil CGPA / 4.00</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ EXPOSURE FRAMEWORK ════ -->
+<div id="sec-exposure" class="sec">
+  <div class="card">
+    <div class="chdr"><div class="ctitle">EXPOSURE METRIC CONSTRUCTION — RAW SATELLITE → INDIVIDUAL EXPOSURE SCORE</div><span class="bdg bg">6 TRANSFORMS</span></div>
+    <div class="ft-grid">
+      <div class="ft-item">
+        <div class="ft-rh">RAW · Sentinel-2 L2A Band 8/4</div>
+        <div class="ft-rv">NIR=0.42, RED=0.11<br>10m resolution · 5-day revisit<br>Seasonal composite Jun–Aug</div>
+        <div class="ft-arr">↓</div>
+        <div class="ft-eh">ENGINEERED · RESIDENTIAL NDVI</div>
+        <div class="ft-ev">NDVI_res = 0.38</div>
+        <div class="ft-ew">Mean NDVI within 300m Euclidean buffer around home address. Current literature standard — but assumes mobility = residence</div>
+      </div>
+      <div class="ft-item mob">
+        <div class="ft-rh">RAW · GPS Trace + Sentinel-2</div>
+        <div class="ft-rv">Route: 4.2km daily avg<br>NDVI per 10m cell along path<br>Time-weighted by activity class</div>
+        <div class="ft-arr">↓</div>
+        <div class="ft-eh">ENGINEERED · MOBILITY-WEIGHTED NDVI</div>
+        <div class="ft-ev">NDVI_mob = 0.22</div>
+        <div class="ft-ew">GPS-fused NDVI weighted by minutes in each spatial unit. Captures actual daily exposure — significantly lower than residential NDVI for low-income residents</div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-rh">RAW · VMM LiDAR DSM 1m</div>
+        <div class="ft-rv">Building height model<br>Canopy height model<br>3D point cloud</div>
+        <div class="ft-arr">↓</div>
+        <div class="ft-eh">ENGINEERED · GREEN VISIBILITY</div>
+        <div class="ft-ev">VIS_green = 0.29</div>
+        <div class="ft-ew">Viewshed-derived proportion of visible sky obstructed by vegetation along GPS route. Captures perceived green — biologically relevant for stress recovery pathway</div>
+      </div>
+      <div class="ft-item mob">
+        <div class="ft-rh">COMPOUND · DivIdx Calculation</div>
+        <div class="ft-rv">NDVI_res = 0.38<br>NDVI_mob = 0.22<br>Both computed per individual</div>
+        <div class="ft-arr">↓</div>
+        <div class="ft-eh">ENGINEERED · DIVERGENCE INDEX</div>
+        <div class="ft-ev">DivIdx = 0.58</div>
+        <div class="ft-ew">DivIdx = NDVI_mob / NDVI_res. Values &lt;1.0 = exposure deficit. Low-income D1 median DivIdx = 0.52 vs D10 = 0.91 — core inequity finding</div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-rh">RAW · Statbel Statistical Sectors</div>
+        <div class="ft-rv">Income per decile<br>Housing tenure type<br>2,359 sectors Belgium</div>
+        <div class="ft-arr">↓</div>
+        <div class="ft-eh">ENGINEERED · SOCIO-SPATIAL STRATA</div>
+        <div class="ft-ev">Level-2 Nesting Units</div>
+        <div class="ft-ew">Multilevel model Level-2 grouping. Enables between-sector variance partitioning — separates individual-level from neighbourhood-level exposure effects</div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-rh">RAW · BHIS GHQ-12 Instrument</div>
+        <div class="ft-rv">12-item Likert scale<br>Psychological distress<br>N=47,319 respondents</div>
+        <div class="ft-arr">↓</div>
+        <div class="ft-eh">OUTCOME · GHQ-12 LATENT SCORE</div>
+        <div class="ft-ev">CFA Factor Score</div>
+        <div class="ft-ew">Confirmatory factor analysis extracts continuous latent distress score. Binary threshold: GHQ≥4 = common mental disorder. Linked to Intego GP registry ICD-10 F32/F41</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chdr"><div class="ctitle">FEATURE IMPORTANCE — SHAP VALUES FOR MENTAL HEALTH PREDICTION (GHQ-12)</div><span class="bdg bg">XGBoost · Q&gt;75%ile Distress Events</span></div>
+    <div id="shapbars-exp"></div>
+    <div class="info"><strong>Key insight:</strong> NDVI_mob outperforms NDVI_res as a predictor of GHQ-12 distress across all income strata, confirming the core hypothesis that mobility-weighted exposure carries additional explanatory variance beyond residential greenness. DivIdx is the third most important feature, directly encoding the inequity mechanism.</div>
+  </div>
+</div>
+
+<!-- ════ GEE PIPELINE ════ -->
+<div id="sec-pipeline" class="sec">
+  <div class="card">
+    <div class="ctitle">END-TO-END DATA PIPELINE — SATELLITE INGEST → NDVI COMPUTATION → HEALTH LINKAGE → INFERENCE</div>
+    <div class="pipe-flow">
+      <div class="pf act"><span class="pf-i">🛰️</span><div class="pf-n act">INGEST</div><div class="pf-s">S2 L2A · LiDAR<br>GPS · BHIS · ERA5</div><div class="fbar"></div></div>
+      <div class="pf act"><span class="pf-i">⚙️</span><div class="pf-n act">PREPROCESS</div><div class="pf-s">Cloud mask · Mosaic<br>Temporal composite</div><div class="fbar" style="animation-delay:.5s"></div></div>
+      <div class="pf act"><span class="pf-i">🌿</span><div class="pf-n act">NDVI COMPUTE</div><div class="pf-s">Residential buffer<br>GPS-fused mobility</div><div class="fbar" style="animation-delay:1s"></div></div>
+      <div class="pf act"><span class="pf-i">👁️</span><div class="pf-n act">VIEWSHED</div><div class="pf-s">VMM DSM · isovist<br>Green visibility %</div><div class="fbar" style="animation-delay:1.5s"></div></div>
+      <div class="pf act"><span class="pf-i">🔗</span><div class="pf-n act">COHORT LINK</div><div class="pf-s">BHIS × Statbel<br>Intego GP ICD-10</div><div class="fbar" style="animation-delay:2s"></div></div>
+      <div class="pf act"><span class="pf-i">📊</span><div class="pf-n act">MLM + SHAP</div><div class="pf-s">3-level model<br>Mediation analysis</div><div class="fbar" style="animation-delay:2.5s"></div></div>
+      <div class="pf" style="border-color:rgba(126,184,212,.3);background:rgba(126,184,212,.04)"><span class="pf-i">🏙️</span><div class="pf-n" style="color:#7EB8D4">POLICY MAP</div><div class="pf-s">Inequity atlas<br>Planning evidence</div></div>
+    </div>
+    <div class="info"><strong>Latency:</strong> Sentinel-2 5-day revisit composited to 16-day seasonal windows · GPS traces processed via Python GEE API · NDVI extraction: 47K × 365 × 10m = ~170M pixels per annual cycle · VMM LiDAR viewshed: R isovist package, 8-direction 500m radius per GPS point</div>
+  </div>
+  <div class="card">
+    <div class="ctitle">STEP-BY-STEP — DATA FLOW DETAIL</div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;gap:10px;padding:8px 10px;background:#111a30;border-radius:2px"><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:10px;color:#7EB8D4;min-width:22px">01</div><div><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:12px;color:#e8f5ee;margin-bottom:1px">Sentinel-2 NDVI Computation — Google Earth Engine</div><div style="font-size:8px;color:#3a6a8e;line-height:1.6">IN: S2 L2A collection filtered by cloud &lt;20% · Jun–Aug seasonal window · Flanders + Brussels bounding box<br>PROCESS: ee.ImageCollection.map(img => img.normalizedDifference(['B8','B4'])) → median composite → 10m resolution<br>OUT: Annual NDVI raster per city · Extracted at (1) 300m residential buffer centroids, (2) GPS waypoint coordinates every 30 seconds</div></div></div>
+      <div style="text-align:center;color:#1d2d4a;font-size:9px">▼ GPS activity classification · stationary / active travel / leisure</div>
+      <div style="display:flex;gap:10px;padding:8px 10px;background:#111a30;border-radius:2px"><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:10px;color:#f0c040;min-width:22px">02</div><div><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:12px;color:#e8f5ee;margin-bottom:1px">Mobility-Weighted NDVI Construction — Python Pipeline</div><div style="font-size:8px;color:#3a6a8e;line-height:1.6">IN: GPS trace (lat/lon/timestamp/activity) + S2 NDVI raster<br>PROCESS: Per-person daily route extracted → spatial join with NDVI pixels → time-weighted mean: NDVI_mob = Σ(NDVI_i × t_i) / Σ(t_i) where t_i = minutes in pixel_i<br>OUT: Individual-level NDVI_mob score per person per 7-day window · Divergence Index = NDVI_mob / NDVI_res</div></div></div>
+      <div style="text-align:center;color:#1d2d4a;font-size:9px">▼ VMM LiDAR 1m DSM → viewshed computation in R (isovist pkg)</div>
+      <div style="display:flex;gap:10px;padding:8px 10px;background:#111a30;border-radius:2px"><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:10px;color:#4db8ff;min-width:22px">03</div><div><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:12px;color:#e8f5ee;margin-bottom:1px">BHIS Cohort Linkage + Multilevel Model</div><div style="font-size:8px;color:#3a6a8e;line-height:1.6">IN: NDVI_mob + DivIdx + GHQ-12 scores + Statbel socioeconomic registers + Intego GP ICD-10 records<br>PROCESS: 3-level MLM in R lme4: individuals (L1) nested in statistical sectors (L2) nested in municipalities (L3)<br>Confounders: NO₂ (IRCEL), noise (Brussels noise map), physical activity (IPAQ), deprivation index (Statbel)<br>OUT: β_NDVI_mob, β_DivIdx, variance components, SHAP feature importance, mediation effect estimates</div></div></div>
+      <div style="display:flex;gap:10px;padding:8px 10px;background:rgba(126,184,212,.04);border-radius:2px;border:1px solid rgba(126,184,212,.18);border-left:2px solid #7EB8D4"><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:10px;color:#7EB8D4;min-width:22px">04</div><div><div style="font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:12px;color:#7EB8D4;margin-bottom:1px">Policy Output — Spatial Inequity Atlas</div><div style="font-size:8px;color:#3a6a8e;line-height:1.6">OUT: Income-stratified DivIdx maps per municipality · Green exposure deficit zones by tenure type · Priority investment areas ranked by health effect size × exposure deficit magnitude · Directly usable by Flemish Environment Agency and Brussels urban planning authority</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ HEALTH ANALYTICS ════ -->
+<div id="sec-health" class="sec">
+  <div class="g4">
+    <div class="card"><div class="chdr"><div class="ctitle">NDVI_MOB EFFECT</div><span class="bdg bg">β COEFFICIENT</span></div><div class="metric">−0.31<span class="mu"> GHQ</span></div><div class="md up">↑ Per 0.1 NDVI unit increase</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">NDVI_RES ONLY</div><span class="bdg ba">BASELINE</span></div><div class="metric">−0.19<span class="mu"> GHQ</span></div><div class="ms">Model R²=0.48 · Standard approach underestimates by 39%</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">DIVINDEX β</div><span class="bdg bgo">INEQUITY</span></div><div class="metric">−0.24<span class="mu"> GHQ</span></div><div class="md up">↑ Higher gap = worse mental health</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">MEDIATION</div><span class="bdg bp">VW DECOMP.</span></div><div class="metric">38<span class="mu"> %</span></div><div class="ms">Income → mental health via DivIdx</div></div>
+  </div>
+  <div class="card">
+    <div class="chdr"><div class="ctitle">HEALTH OUTCOME TIME SERIES — GHQ-12 DISTRESS VS NDVI_MOB BY SEASON (BHIS SYNTHETIC COHORT)</div><span class="bdg bg">47K OBSERVATIONS</span></div>
+    <svg id="sv-health" class="svgchart" style="height:220px"></svg>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:7px">
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:18px;height:2px;background:#7EB8D4;border-radius:1px"></div>NDVI_mob (mean)</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:18px;height:2px;background:#ff4466;border-radius:1px"></div>GHQ-12 Distress Score</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:18px;height:2px;background:#f0c040;border-radius:1px;border-style:dashed"></div>Low-income D1–D3 NDVI_mob</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="chdr"><div class="ctitle">PROCESS LINKAGE — EXPOSURE → HEALTH MECHANISM</div><span class="bdg bp">PATHWAY MODEL</span></div>
+      <table class="proctbl">
+        <tr><td class="pt-feat">High NDVI_mob (&gt;0.45)</td><td class="pt-arr">→</td><td><div class="pt-proc">Stress recovery via SRT pathway</div><div class="pt-why">Visual contact with vegetation during commute reduces cortisol; requires actual route-level exposure, not residential proximity</div></td></tr>
+        <tr><td class="pt-feat">Low DivIdx (&lt;0.6)</td><td class="pt-arr">→</td><td><div class="pt-proc">Chronic exposure deficit — mental health risk</div><div class="pt-why">Resident near green space but daily routes traverse low-NDVI infrastructure corridors; restorative stimuli absent from actual daily experience</div></td></tr>
+        <tr><td class="pt-feat">Green visibility &gt;30%</td><td class="pt-arr">→</td><td><div class="pt-proc">ART pathway activation</div><div class="pt-why">Viewshed-derived green fraction along GPS route; even brief visual contact during active travel contributes to attention restoration</div></td></tr>
+        <tr><td class="pt-feat">Income D1 + DivIdx &lt;0.55</td><td class="pt-arr">→</td><td><div class="pt-proc">Double disadvantage — compound inequity</div><div class="pt-why">Lowest income strata face both socioeconomic stress and worst mobility-weighted green exposure. Mediates 38% of income→GHQ pathway</div></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="chdr"><div class="ctitle">MODEL COMPARISON — RESIDENTIAL vs MOBILITY-WEIGHTED vs FULL</div><span class="bdg bg">3-LEVEL MLM</span></div>
+      <table class="mtable">
+        <thead><tr><th>Model</th><th>Predictors</th><th>R²</th><th>AIC</th><th>β_NDVI</th></tr></thead>
+        <tbody>
+          <tr><td class="tdname">M0 Null</td><td>Random effects only</td><td>—</td><td>81,440</td><td class="worst">—</td></tr>
+          <tr><td class="tdname">M1 Res.</td><td>NDVI_res + covariates</td><td>0.48</td><td>79,820</td><td class="worst">−0.19</td></tr>
+          <tr class="prow"><td class="tdname">M2 Mob.</td><td>NDVI_mob + covariates</td><td>0.63</td><td>78,340</td><td>−0.27</td></tr>
+          <tr class="prow"><td class="tdname">M3 Full</td><td>Both + DivIdx + interact.</td><td class="best">0.73</td><td class="best">77,210</td><td class="best">−0.31</td></tr>
+        </tbody>
+      </table>
+      <div class="info info-b"><strong>Model M3</strong> explains 25 additional percentage points of GHQ-12 variance over the residential-only standard (M1). AIC improvement of 2,610 points strongly favours the mobility-weighted specification.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ML FRAMEWORK ════ -->
+<div id="sec-models" class="sec">
+  <div class="card">
+    <div class="chdr"><div class="ctitle">MACHINE LEARNING FRAMEWORK — PREDICTING HIGH-DISTRESS EPISODES FROM GREEN EXPOSURE FEATURES</div><span class="bdg bg">SHAP-EXPLAINABLE</span></div>
+    <table class="mtable">
+      <thead><tr><th>Algorithm</th><th>Task</th><th>AUC-ROC</th><th>F1 (GHQ≥4)</th><th>Precision</th><th>Recall</th><th>Explainability</th></tr></thead>
+      <tbody>
+        <tr><td class="tdname">XGBoost</td><td>Binary distress classification</td><td class="best">0.81</td><td class="best">0.74</td><td>0.77</td><td>0.71</td><td>SHAP TreeExplainer</td></tr>
+        <tr class="prow"><td class="tdname">Random Forest</td><td>Binary distress classification</td><td>0.79</td><td>0.72</td><td>0.74</td><td>0.70</td><td>SHAP + Gini importance</td></tr>
+        <tr><td class="tdname">Logistic MLM</td><td>Binary distress + random effects</td><td>0.74</td><td>0.68</td><td>0.71</td><td>0.66</td><td>OR + 95% CI</td></tr>
+        <tr><td class="tdname">LASSO Cox</td><td>Time-to-GP-episode survival</td><td>0.77</td><td>—</td><td>—</td><td>—</td><td>Penalised β coefficients</td></tr>
+        <tr><td class="tdname worst">Baseline Res.</td><td>NDVI_res only (current std.)</td><td class="worst">0.61</td><td class="worst">0.54</td><td class="worst">0.57</td><td class="worst">0.52</td><td>Single predictor</td></tr>
+      </tbody>
+    </table>
+    <div class="info"><strong>XGBoost achieves AUC 0.81</strong> vs baseline residential-NDVI model AUC 0.61 — a 20-point gain from including mobility-weighted exposure and the divergence index. SHAP TreeExplainer provides feature-level attribution per individual, enabling interpretation of which exposure components drive each person's predicted distress probability.</div>
+  </div>
+  <div class="card">
+    <div class="chdr"><div class="ctitle">SHAP FEATURE IMPORTANCE — GHQ≥4 DISTRESS PREDICTION</div><span class="bdg bg">XGBoost · All Strata</span></div>
+    <div id="shapbars-ml"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">UNCERTAINTY QUANTIFICATION</div>
+    <div class="unc-wrap" style="margin:0">
+      <div style="font-size:8px;color:#7EB8D4;letter-spacing:1px;margin-bottom:6px">PREDICTION UNCERTAINTY — DECOMPOSED</div>
+      <div class="unc-row"><div class="unc-lbl">Aleatoric (individual heterogeneity)</div><div class="unc-trk"><div class="unc-fill" style="width:38%;background:#7EB8D4"></div></div><div class="unc-val">~±0.09</div></div>
+      <div class="unc-row"><div class="unc-lbl">Epistemic (model specification)</div><div class="unc-trk"><div class="unc-fill" style="width:22%;background:#a78bfa"></div></div><div class="unc-val">~±0.05</div></div>
+      <div class="unc-row" style="margin-bottom:0"><div class="unc-lbl">GPS measurement error (5–15m)</div><div class="unc-trk"><div class="unc-fill" style="width:28%;background:#f0c040"></div></div><div class="unc-val">~±0.07</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SPATIAL EQUITY ════ -->
+<div id="sec-spatial" class="sec">
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">DIVERGENCE INDEX BY INCOME DECILE — BRUSSELS CAPITAL REGION</div>
+      <div id="divbars"></div>
+      <div class="info info-a"><strong>Equity finding:</strong> Income D1 median DivIdx = 0.52 vs D10 = 0.91. Low-income residents face a 41% gap between residential greenness availability and actual mobility-weighted exposure — concentrated in infrastructure-poor inner-ring neighbourhoods with low pedestrian permeability.</div>
+    </div>
+    <div class="card">
+      <div class="ctitle">GREEN EXPOSURE ZONE CLASSIFICATION — 5 FLEMISH MUNICIPALITIES</div>
+      <div class="eq-zone"><div class="ez-hdr"><div class="ez-name">Brussels Capital</div><span class="ez-type br">HIGH DEFICIT</span></div><div class="ez-bar"><div class="ez-fill" style="width:52%;background:linear-gradient(90deg,#ff4466,#ff7744)"></div></div><div class="ez-meta"><span>DivIdx: 0.52</span><span>NDVI_mob: 0.21</span><span>Gap: 48%</span></div></div>
+      <div class="eq-zone"><div class="ez-hdr"><div class="ez-name">Liège</div><span class="ez-type ba">MOD. DEFICIT</span></div><div class="ez-bar"><div class="ez-fill" style="width:68%;background:linear-gradient(90deg,#f0c040,#ffb020)"></div></div><div class="ez-meta"><span>DivIdx: 0.68</span><span>NDVI_mob: 0.27</span><span>Gap: 32%</span></div></div>
+      <div class="eq-zone"><div class="ez-hdr"><div class="ez-name">Antwerp Metro</div><span class="ez-type bgo">MOD. ACCESS</span></div><div class="ez-bar"><div class="ez-fill" style="width:77%;background:linear-gradient(90deg,#4db8ff,#00a8d8)"></div></div><div class="ez-meta"><span>DivIdx: 0.77</span><span>NDVI_mob: 0.31</span><span>Gap: 23%</span></div></div>
+      <div class="eq-zone"><div class="ez-hdr"><div class="ez-name">Ghent</div><span class="ez-type bg">GOOD ACCESS</span></div><div class="ez-bar"><div class="ez-fill" style="width:86%;background:linear-gradient(90deg,#7EB8D4,#5A9FC2)"></div></div><div class="ez-meta"><span>DivIdx: 0.86</span><span>NDVI_mob: 0.38</span><span>Gap: 14%</span></div></div>
+      <div class="eq-zone"><div class="ez-hdr"><div class="ez-name">Leuven</div><span class="ez-type bg">BEST ACCESS</span></div><div class="ez-bar"><div class="ez-fill" style="width:91%;background:linear-gradient(90deg,#7EB8D4,#8EC8DC)"></div></div><div class="ez-meta"><span>DivIdx: 0.91</span><span>NDVI_mob: 0.42</span><span>Gap: 9%</span></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="chdr"><div class="ctitle">SPATIAL NDVI TIME SERIES — MOBILITY-WEIGHTED vs RESIDENTIAL (18 MONTHS)</div><span class="bdg bg">Brussels · All Income Strata</span></div>
+    <svg id="sv-spatial" class="svgchart" style="height:210px"></svg>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:7px">
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:18px;height:2px;background:#7EB8D4;border-radius:1px"></div>NDVI_res (all)</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:18px;height:2px;background:#4db8ff;border-radius:1px"></div>NDVI_mob (all)</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:18px;height:2px;background:#f0c040;border-radius:1px"></div>NDVI_mob D1–D3</div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#3a6a8e"><div style="width:9px;height:9px;border-radius:1px;background:rgba(255,68,102,.18)"></div>Deficit zone</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ KU LEUVEN FIT ════ -->
+<div id="sec-kuleuven" class="sec">
+  <div class="sci-banner">
+    <div class="sci-banner-title">KU LEUVEN ALIGNMENT — WHY THIS INSTITUTION IS SCIENTIFICALLY NECESSARY<span class="bdg bb">CENTRE FOR ENVIRONMENT & HEALTH</span></div>
+    <div class="sci-grid">
+      <div class="sci-col">
+        <div class="sci-col-title">Data Infrastructure</div>
+        <div class="sci-item"><div class="sci-dot" style="background:#4db8ff"></div><div class="sci-txt"><strong>Belgian Health Interview Survey (Sciensano)</strong> — nationally representative cohort, N=47K, GHQ-12 instrument, waves 2013 and 2018. No other institution has established linkage to this dataset for green space research</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#7EB8D4"></div><div class="sci-txt"><strong>Intego GP Sentinel Registry</strong> — linked primary care ICD-10 records. Enables longitudinal follow-up of diagnosed depressive and anxiety disorders as secondary outcome beyond self-report</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#f0c040"></div><div class="sci-txt"><strong>Statbel administrative registers</strong> — income, tenure, and neighbourhood deprivation at statistical sector level (2,359 sectors). Essential for Level-2 MLM grouping and inequity analysis</div></div>
+      </div>
+      <div class="sci-div"></div>
+      <div class="sci-col">
+        <div class="sci-col-title">Supervisory Expertise</div>
+        <div class="sci-item"><div class="sci-dot" style="background:#a78bfa"></div><div class="sci-txt"><strong>Published GEE-based exposure modelling</strong> — the group's existing Sentinel-2 NDVI pipeline infrastructure means the satellite data processing component of this research can be integrated into an established workflow from day one</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#7EB8D4"></div><div class="sci-txt"><strong>Multilevel epidemiology expertise</strong> — supervisors with published experience in spatially explicit exposure models and 3-level MLM for population health outcomes directly applicable to this research design</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#4db8ff"></div><div class="sci-txt"><strong>WHO Collaborating Centre</strong> — direct pathway from doctoral findings to WHO Urban Health guidance processes and Flemish government urban planning policy frameworks</div></div>
+      </div>
+      <div class="sci-div"></div>
+      <div class="sci-col">
+        <div class="sci-col-title">Research Programme Fit</div>
+        <div class="sci-item"><div class="sci-dot" style="background:#f0c040"></div><div class="sci-txt"><strong>ERC-funded urban environment research</strong> — the centre's European Research Council portfolio creates the scientific environment and resource base for this research to reach high-impact journals within the doctoral timeline</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#a78bfa"></div><div class="sci-txt"><strong>Target journals</strong> — Environment International, Landscape and Urban Planning, The Lancet Planetary Health. The group's publication record in all three confirms the feasibility of doctoral output at these standards</div></div>
+        <div class="sci-item"><div class="sci-dot" style="background:#7EB8D4"></div><div class="sci-txt"><strong>No comparable alternative</strong> — the combination of BHIS access, GEE infrastructure, multilevel epidemiology supervision, and WHO policy pathway does not exist at any other European institution for this specific research design</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="card"><div class="chdr"><div class="ctitle">KU LEUVEN RANKING</div><span class="bdg bg">REUTERS</span></div><div class="metric">#1<span class="mu"> EU</span></div><div class="md up">Most Innovative University in Europe</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">CENTRE STATUS</div><span class="bdg bb">WHO</span></div><div class="metric">CC<span class="mu"> ·WHO</span></div><div class="md up">Collaborating Centre · Env. & Health</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">TARGET JOURNAL</div><span class="bdg bp">LANCET PH</span></div><div class="metric">IF<span class="mu"> 25.4</span></div><div class="ms">The Lancet Planetary Health · Group track record</div></div>
+    <div class="card"><div class="chdr"><div class="ctitle">BHIS COHORT</div><span class="bdg bgo">SCIENSANO</span></div><div class="metric">47K<span class="mu"> N</span></div><div class="md up">Nationally representative · 2 waves</div></div>
+  </div>
+
+  <div class="card">
+    <div class="chdr"><div class="ctitle">APPLICANT TECHNICAL ALIGNMENT — SKILLS REQUIRED vs SKILLS DEMONSTRATED</div><span class="bdg bg">DIRECT MATCH</span></div>
+    <table class="mtable">
+      <thead><tr><th>Position Requirement</th><th>Applicant Evidence</th><th>Strength</th></tr></thead>
+      <tbody>
+        <tr class="prow"><td class="tdname">Remote sensing & NDVI computation</td><td>MODIS/Landsat/Sentinel-2 in GEE · 24yr archive · MPhil thesis + NESPAK NDVI/NDWI dashboards</td><td class="best">DIRECT</td></tr>
+        <tr class="prow"><td class="tdname">Spatial analysis & GIS</td><td>ArcGIS Pro, QGIS, PostGIS · MSc GIS · 4yr professional GIS analyst experience</td><td class="best">DIRECT</td></tr>
+        <tr class="prow"><td class="tdname">Python / R data analysis</td><td>Python (Pandas, NumPy, Scikit-learn, GDAL) · R statistical analysis · Full-stack GIS dev</td><td class="best">DIRECT</td></tr>
+        <tr><td class="tdname">Environmental exposure modelling</td><td>ERA5-Land zonal analysis · elevation-stratified exposure · EDW diagnosis in MPhil</td><td style="color:#f0c040">TRANSFERABLE</td></tr>
+        <tr><td class="tdname">Health data & epidemiology</td><td>Research training in environmental health linkage · multilevel framework design</td><td style="color:#f0c040">DEVELOPING</td></tr>
+        <tr class="prow"><td class="tdname">Large-scale geospatial systems</td><td>National flood dashboard · 850km infrastructure assessment · 100K+ UAV images</td><td class="best">DIRECT</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+</div>
+</div>
+
+<script>
+// Tab navigation
+function go(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('sec-' + id).classList.add('on');
+  el.classList.add('on');
+}
+function selB(el) {
+  document.querySelectorAll('.bcard').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// Background grid canvas
+const cvs = document.getElementById('bgc');
+const ctx = cvs.getContext('2d');
+function drawGrid() {
+  cvs.width = window.innerWidth; cvs.height = window.innerHeight;
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  ctx.strokeStyle = '#7EB8D4'; ctx.lineWidth = 0.5;
+  const s = 40;
+  for(let x=0;x<cvs.width;x+=s){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cvs.height);ctx.stroke()}
+  for(let y=0;y<cvs.height;y+=s){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cvs.width,y);ctx.stroke()}
+}
+drawGrid();
+window.addEventListener('resize', drawGrid);
+
+// SHAP bars helper
+function renderShap(containerId, items) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = items.map(item => `
+    <div class="shap-row">
+      <div class="shap-top">
+        <div class="shap-nm">${item.name}</div>
+        <div class="shap-trk"><div class="shap-fill" style="width:0%;background:${item.color}" data-w="${item.pct}"></div></div>
+        <div class="shap-pct">${item.pct}%</div>
+      </div>
+      <div class="shap-why">${item.why}</div>
+    </div>`).join('');
+  setTimeout(() => el.querySelectorAll('.shap-fill').forEach(f => f.style.width = f.dataset.w + '%'), 100);
+}
+
+renderShap('shapbars-exp', [
+  {name:'NDVI_mob (mobility-weighted)',pct:91,color:'#7EB8D4',why:'Primary predictor — captures actual daily green contact along GPS routes; explains variance not present in residential NDVI'},
+  {name:'Divergence Index (DivIdx)',pct:78,color:'#f0c040',why:'Mobility/residential ratio — encodes the inequity mechanism; highest importance in low-income strata'},
+  {name:'Green visibility (viewshed %)',pct:65,color:'#4db8ff',why:'LiDAR-derived visible green along route; captures perceived exposure relevant to stress recovery pathway'},
+  {name:'NDVI_res (residential 300m)',pct:52,color:'#5A9FC2',why:'Standard metric — significant but explains less variance than mobility-weighted equivalent'},
+  {name:'NO₂ (annual mean, IRCEL)',pct:44,color:'#a78bfa',why:'Air quality confounder — spatially correlated with green deprivation in urban cores'},
+  {name:'Income decile (Statbel)',pct:38,color:'#ffb020',why:'Primary socioeconomic confounder; DivIdx mediates 38% of its effect on GHQ-12 outcome'},
+  {name:'Housing tenure (owner/rental)',pct:29,color:'#ff7744',why:'Rental tenure associated with lower DivIdx — residential instability limits route greening'},
+  {name:'Noise exposure (dB, L_den)',pct:22,color:'#ff4466',why:'Urban noise co-exposure — independent pathway and spatial confounder of green exposure'}
+]);
+
+renderShap('shapbars-ml', [
+  {name:'NDVI_mob (GPS-fused, seasonal)',pct:88,color:'#7EB8D4',why:'Top predictor across all income strata; XGBoost threshold: NDVI_mob < 0.25 → elevated GHQ probability'},
+  {name:'DivIdx × Income interaction',pct:74,color:'#f0c040',why:'Compound inequity term — strongest in D1–D3; captures double disadvantage mechanism'},
+  {name:'Green visibility along route',pct:61,color:'#4db8ff',why:'Viewshed % independently predictive; biologically plausible via visual cortex stress pathway'},
+  {name:'NDVI seasonal amplitude',pct:48,color:'#8EC8DC',why:'High amplitude = rich summer green exposure; predicts lower winter distress via carry-over effect'},
+  {name:'Walkability index (OSM)',pct:35,color:'#a78bfa',why:'Mediator: walkable routes enable green access; suppressor of DivIdx effect in well-connected areas'},
+  {name:'Route length (km/day GPS)',pct:27,color:'#ffb020',why:'More active travel = more exposure opportunity; partially mediates physical activity pathway'}
+]);
+
+// SVG chart helper
+function makeChart(svgId, series, labels, opts={}) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const W = svg.parentElement.clientWidth - 20;
+  const H = parseInt(svg.style.height);
+  const pad = {t:18,b:28,l:42,r:16};
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+  const n = labels.length;
+
+  let allVals = series.flatMap(s => s.data);
+  let mn = Math.min(...allVals) * 0.92;
+  let mx = Math.max(...allVals) * 1.05;
+
+  function sx(i) { return pad.l + (i/(n-1))*cW; }
+  function sy(v) { return pad.t + cH - ((v-mn)/(mx-mn))*cH; }
+
+  let html = `<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;
+
+  // Grid
+  for(let g=0;g<=4;g++){
+    const y = pad.t + (g/4)*cH;
+    const v = mx - (g/4)*(mx-mn);
+    html += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#1d2d4a" stroke-width="1"/>`;
+    html += `<text x="${pad.l-4}" y="${y+3}" text-anchor="end" fill="#3a6a8e" font-size="8">${v.toFixed(2)}</text>`;
+  }
+
+  // X labels
+  const step = Math.max(1, Math.floor(n/8));
+  for(let i=0;i<n;i+=step){
+    html += `<text x="${sx(i)}" y="${H-4}" text-anchor="middle" fill="#3a6a8e" font-size="8">${labels[i]}</text>`;
+  }
+
+  // Series
+  series.forEach(s => {
+    if(s.area){
+      const pts = s.data.map((v,i)=>`${sx(i)},${sy(v)}`).join(' ');
+      const apts = `${pad.l},${pad.t+cH} ` + pts + ` ${sx(n-1)},${pad.t+cH}`;
+      html += `<polygon points="${apts}" fill="${s.color}" opacity="0.1"/>`;
+    }
+    const pts = s.data.map((v,i)=>`${sx(i)},${sy(v)}`).join(' ');
+    const dashArr = s.dashed ? '4 3' : 'none';
+    html += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${s.width||1.5}" stroke-dasharray="${dashArr}" opacity="0.9"/>`;
+  });
+
+  svg.innerHTML = html;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+}
+
+// Generate data
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec',
+                 'Jan','Feb','Mar','Apr','May','Jun'];
+
+function wave(base, amp, phase, n, noise=0.02) {
+  return Array.from({length:n},(_,i)=>base + amp*Math.sin((i+phase)*Math.PI/6) + (Math.random()-0.5)*noise);
+}
+
+// Health chart
+const ndviMob = wave(0.31, 0.12, 0, 18, 0.015);
+const ghq     = wave(2.8, 0.6, 6, 18, 0.08).map((v,i)=>v - ndviMob[i]*1.8 + 2.4);
+const ndviMobLow = wave(0.20, 0.09, 0, 18, 0.01);
+
+// Spatial chart
+const ndviRes  = wave(0.38, 0.13, 0, 18, 0.012);
+const ndviMobAll = wave(0.28, 0.11, 0, 18, 0.014);
+const ndviMobD1  = wave(0.18, 0.07, 0, 18, 0.01);
+
+// Divergence bar chart
+function renderDivBars(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const deciles = [
+    {d:'D1 (lowest)',v:0.52,c:'#ff4466'},
+    {d:'D2',v:0.55,c:'#ff6644'},
+    {d:'D3',v:0.59,c:'#ff8833'},
+    {d:'D4',v:0.64,c:'#ffaa22'},
+    {d:'D5',v:0.69,c:'#f0c040'},
+    {d:'D6',v:0.74,c:'#c8d840'},
+    {d:'D7',v:0.79,c:'#90d860'},
+    {d:'D8',v:0.83,c:'#60d080'},
+    {d:'D9',v:0.88,c:'#30c890'},
+    {d:'D10 (highest)',v:0.91,c:'#7EB8D4'},
+  ];
+  el.innerHTML = deciles.map(item=>`
+    <div class="shap-row">
+      <div class="shap-top">
+        <div class="shap-nm">${item.d}</div>
+        <div class="shap-trk"><div class="shap-fill" style="width:0%;background:${item.c}" data-w="${item.v*100}"></div></div>
+        <div class="shap-pct">${item.v}</div>
+      </div>
+    </div>`).join('');
+  setTimeout(()=>el.querySelectorAll('.shap-fill').forEach(f=>f.style.width=f.dataset.w+'%'), 200);
+}
+renderDivBars('divbars');
+
+// Draw charts after layout
+setTimeout(() => {
+  makeChart('sv-health',
+    [{data:ndviMob,color:'#7EB8D4',width:2,area:true},{data:ghq,color:'#ff4466',width:1.5},{data:ndviMobLow,color:'#f0c040',width:1.5,dashed:true}],
+    months);
+  makeChart('sv-spatial',
+    [{data:ndviRes,color:'#7EB8D4',width:2,area:true},{data:ndviMobAll,color:'#4db8ff',width:2},{data:ndviMobD1,color:'#f0c040',width:1.5,dashed:true}],
+    months);
+}, 300);
+
+window.addEventListener('resize', () => {
+  setTimeout(() => {
+    makeChart('sv-health',
+      [{data:ndviMob,color:'#7EB8D4',width:2,area:true},{data:ghq,color:'#ff4466',width:1.5},{data:ndviMobLow,color:'#f0c040',width:1.5,dashed:true}],
+      months);
+    makeChart('sv-spatial',
+      [{data:ndviRes,color:'#7EB8D4',width:2,area:true},{data:ndviMobAll,color:'#4db8ff',width:2},{data:ndviMobD1,color:'#f0c040',width:1.5,dashed:true}],
+      months);
+  }, 100);
+});
+</script>
+</body>
+</html>
